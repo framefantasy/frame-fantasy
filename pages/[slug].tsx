@@ -10,8 +10,27 @@ import { useRouter } from "next/router";
 import { Gallery } from "../components/gallery";
 import { COPY, SLUGS } from "../utils/constants/shared";
 import { deslugify, toTitleCase } from "../utils/functions";
-import { GalleryProps } from "../utils/interfaces/gallery";
-import { v2 as cloudinary, UploadApiResponse } from "cloudinary";
+import type { GalleryImage, GalleryProps } from "../utils/interfaces/gallery";
+import { v2 as cloudinary, type UploadApiResponse } from "cloudinary";
+
+type GalleryAsset = Pick<
+  UploadApiResponse,
+  "public_id" | "version" | "format" | "width" | "height"
+>;
+
+function galleryImage(asset: GalleryAsset): GalleryImage {
+  const { public_id, version, format, width, height } = asset;
+
+  return {
+    width,
+    height,
+    src: cloudinary.url(public_id, {
+      version,
+      format,
+      transformation: [{ quality: "auto:eco" }, { fetch_format: "auto" }],
+    }),
+  };
+}
 
 const WeddingsPage: NextPage<GalleryProps> = (props) => {
   const {
@@ -50,57 +69,47 @@ export const getStaticPaths = async (): Promise<GetStaticPathsResult> => {
 export async function getStaticProps(
   ctx: GetStaticPropsContext
 ): Promise<GetStaticPropsResult<GalleryProps>> {
-  const { slug } = ctx.params!;
+  const slug = Object.values(SLUGS).find((value) => value === ctx.params?.slug);
+  if (!slug) {
+    return { notFound: true };
+  }
 
-  const categoryExists: boolean = Object.values(SLUGS).includes(slug as SLUGS);
+  cloudinary.config({
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET,
+    secure: true,
+  });
 
-  try {
-    cloudinary.config({
-      cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-      api_key: process.env.CLOUDINARY_API_KEY,
-      api_secret: process.env.CLOUDINARY_API_SECRET,
-      secure: true,
-    });
+  const images: GalleryImage[] = [];
+  let nextCursor: string | undefined;
 
-    const images: string[] = [];
-    var nextCursor = null;
-    do {
-      const {
-        resources,
-        next_cursor,
-      }: { resources: UploadApiResponse; next_cursor: string } =
-        await cloudinary.api.resources({
-          type: "upload",
-          prefix: `website/gallery/${slug}`,
-          next_cursor: nextCursor,
-        });
-
-      (resources ?? []).forEach(({ secure_url }: UploadApiResponse) => {
-        images.push(secure_url);
+  // Let errors reach Next.js so a failed refresh keeps the last published gallery.
+  do {
+    const {
+      resources,
+      next_cursor,
+    }: { resources: GalleryAsset[]; next_cursor?: string } =
+      await cloudinary.api.resources({
+        resource_type: "image",
+        type: "upload",
+        prefix: `website/gallery/${slug}/`,
+        max_results: 500,
+        next_cursor: nextCursor,
       });
 
-      nextCursor = next_cursor ?? null;
-    } while (nextCursor);
+    for (const asset of resources) {
+      images.push(galleryImage(asset));
+    }
+    nextCursor = next_cursor;
+  } while (nextCursor);
 
-    if (categoryExists)
-      return {
-        props: {
-          images,
-          name: deslugify(slug as string),
-          tagline: COPY[slug as SLUGS],
-        },
-        // ? INFO: 1 day
-        revalidate: 1 * 60 * 60 * 24,
-      };
-    else
-      return {
-        notFound: true,
-      };
-  } catch (err) {
-    console.log(err);
-
-    return {
-      notFound: true,
-    };
-  }
+  return {
+    props: {
+      images,
+      name: deslugify(slug),
+      tagline: COPY[slug],
+    },
+    revalidate: 300,
+  };
 }
