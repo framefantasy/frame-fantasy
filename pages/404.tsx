@@ -1,6 +1,11 @@
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import Head from "next/head";
-import { Player } from "@lottiefiles/react-lottie-player";
+
+const Player = dynamic(
+  () => import("@lottiefiles/react-lottie-player").then((module) => module.Player),
+  { ssr: false }
+);
 
 const NotFound = () => {
   return (

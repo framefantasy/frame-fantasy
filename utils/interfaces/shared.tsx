@@ -1,3 +1,4 @@
+import type { ReactElement } from "react";
 import { ROUTES, SLUGS } from "../constants/shared";
 
 export interface NavItem {
@@ -8,7 +9,7 @@ export interface NavItem {
 
 export interface FooterItem {
   href: string;
-  icon: JSX.Element;
+  icon: ReactElement;
 }
 
 export interface IconProps {
