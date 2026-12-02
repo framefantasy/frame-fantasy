@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 
 import { NAV_ITEMS, ROUTES } from "../../utils/constants/shared";
+import { CONTACT_FORM_ENABLED } from "../../utils/contact";
 import { deslugify } from "../../utils/functions";
 
 const Navbar = () => {
@@ -39,9 +40,11 @@ const Navbar = () => {
           </Link>
         ))}
 
-        <Link href={ROUTES.CONTACT} className="text-lg font-medium capitalize">
-          Contact
-        </Link>
+        {CONTACT_FORM_ENABLED && (
+          <Link href={ROUTES.CONTACT} className="text-lg font-medium capitalize">
+            Contact
+          </Link>
+        )}
       </div>
 
       <div className="fixed top-0 left-0 w-full lg:hidden">
@@ -68,12 +71,14 @@ const Navbar = () => {
               </Link>
             ))}
 
-            <Link
-              href={ROUTES.CONTACT}
-              className="text-lg font-medium capitalize mb-2"
-            >
-              Contact
-            </Link>
+            {CONTACT_FORM_ENABLED && (
+              <Link
+                href={ROUTES.CONTACT}
+                className="text-lg font-medium capitalize mb-2"
+              >
+                Contact
+              </Link>
+            )}
           </div>
         </div>
 

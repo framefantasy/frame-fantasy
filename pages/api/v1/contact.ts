@@ -1,8 +1,14 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import { contactRequest, validateRequest } from "../../../src/email.schema";
 import { sendEmail } from "../../../src/email.service";
+import { CONTACT_FORM_ENABLED } from "../../../utils/contact";
 
 const handler = async (req: NextApiRequest, res: NextApiResponse) => {
+  if (!CONTACT_FORM_ENABLED) {
+    res.status(404).json({ success: false, message: "Not found" });
+    return;
+  }
+
   try {
     if (req.method !== "POST")
       throw {

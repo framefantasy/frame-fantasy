@@ -13,9 +13,13 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 You can start editing the page by modifying `pages/index.tsx`. The page auto-updates as you edit the file.
 
-[API routes](https://nextjs.org/docs/api-routes/introduction) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.ts`.
+## Contact form
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/api-routes/introduction) instead of React pages.
+The contact form is off by default. The site can run without an email account or email template URLs.
+
+To restore the form, set `NEXT_PUBLIC_CONTACT_FORM_ENABLED=true` and add the Zoho sender credentials and both email template URLs from `.env.example`. Use templates with the current domain and contact details. Set `NEXT_PUBLIC_CONTACT_EMAIL` to publish a footer email link and direct enquiries to that address. By default, enquiries go to the SMTP account.
+
+Redeploy after changing the flag or public email address. Next.js reads both values during the build.
 
 ## Learn More
 

@@ -65,7 +65,6 @@ class MyDocument extends Document {
             content="I have had the privilege to shoot many events and people. I am experienced with many locations and photography styles. The photograph style may differ from assignment to assignment, but my commitment to quality and craft is unwavering."
           />
           <meta name="og:image" content="/site/og-image.png" />
-          <meta name="og:url" content="https://framefantasy.co.in/" />
           <meta
             name="og:site_name"
             content="Purbafalguni Paul | Frame Fantasy"

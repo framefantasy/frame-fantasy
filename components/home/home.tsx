@@ -1,4 +1,5 @@
 import { CATEGORIES } from "../../utils/constants/home";
+import { CONTACT_FORM_ENABLED } from "../../utils/contact";
 import { Contact } from "../shared";
 import { Hero, Category, About } from "./";
 
@@ -13,7 +14,7 @@ export const Home = () => {
         <Category key={category.slug} {...category} />
       ))}
 
-      <Contact />
+      {CONTACT_FORM_ENABLED && <Contact />}
     </>
   );
 };
