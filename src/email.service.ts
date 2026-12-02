@@ -1,9 +1,7 @@
-import { readFile } from "fs/promises";
-import { join } from "path";
-import mailComposer from "nodemailer/lib/mail-composer";
 import { createTransport, Transporter } from "nodemailer";
 import ejs from "ejs";
 import Axios from "axios";
+import { CONTACT_EMAIL } from "../utils/contact";
 
 class MailTransporter {
   private static transporter: Transporter | null = null;
@@ -45,71 +43,38 @@ export const sendEmail = async ({
   phone: string | undefined;
   question: string;
 }) => {
-  phone = phone ?? "";
+  const sender = process.env.ZOHO_SMTP_USER?.trim();
+  const userTemplateUrl = process.env.GIST_USER_EMAIL;
+  const webmasterTemplateUrl = process.env.GIST_WEBMASTER_EMAIL;
+  if (!sender || !process.env.ZOHO_SMTP_PASS || !userTemplateUrl || !webmasterTemplateUrl) {
+    throw new Error("Contact mail configuration is incomplete.");
+  }
+
+  const inbox = CONTACT_EMAIL || sender;
+  const from = { name: "Frame Fantasy", address: sender };
+  const variables = { name, email, phone: phone ?? "", question };
+  const [userHtml, webmasterHtml] = await Promise.all(
+    [userTemplateUrl, webmasterTemplateUrl].map(async (url) => {
+      const { data } = await Axios.get<string>(url);
+      return ejs.render(data, variables);
+    })
+  );
+
   const transporter = await MailTransporter.getTransporter();
-  const userEmail = await generateEmail(
-    { name, email, phone, question },
-    "user"
-  );
-  const webmasterEmail = await generateEmail(
-    { name, email, phone, question },
-    "webmaster"
-  );
   await transporter?.sendMail({
-    from: "Framefantasy <info@framefantasy.co.in",
+    from,
     to: email,
-    replyTo: "info@framefantasy.co.in",
-    raw: userEmail,
+    replyTo: inbox,
+    subject: "Thank you for submitting your query!",
+    text: "Thank you for submitting your query!",
+    html: userHtml,
   });
   await transporter?.sendMail({
-    from: "Framefantasy <info@framefantasy.co.in",
-    to: "info@framefantasy.co.in",
+    from,
+    to: inbox,
     replyTo: email,
-    raw: webmasterEmail,
-  });
-};
-
-const generateEmail = async (
-  {
-    name,
-    email,
-    phone,
-    question,
-  }: {
-    name: string;
-    email: string;
-    phone: string;
-    question: string;
-  },
-  action: "webmaster" | "user"
-) => {
-  const emailTemplate = (
-    await Axios.get(
-      action === "user"
-        ? process.env.GIST_USER_EMAIL!
-        : process.env.GIST_WEBMASTER_EMAIL!
-    )
-  ).data;
-
-  return new mailComposer({
-    from: "Framefantasy <info@framefantasy.co.in",
-    to: action === "user" ? email : "info@framefantasy.co.in",
-    replyTo: action === "user" ? "info@framefantasy.co.in" : email,
+    subject: `[Frame Fantasy enquiry] ${email}`,
     text: "Thank you for submitting your query!",
-    subject:
-      action === "user"
-        ? `Thank you for submitting your query!`
-        : `[QUERY][https://framefantasy.co.in][${email}]`,
-    html: Buffer.from(
-      await ejs.render(emailTemplate, {
-        name: name,
-        email: email,
-        phone: phone,
-        question: question,
-      })
-    ).toString("utf-8"),
-    attachments: [],
-  })
-    .compile()
-    .build();
+    html: webmasterHtml,
+  });
 };

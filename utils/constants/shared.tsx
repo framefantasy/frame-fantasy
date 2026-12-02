@@ -1,4 +1,5 @@
 import { FooterItem, NavItem } from "../interfaces/shared";
+import { CONTACT_EMAIL, CONTACT_FORM_ENABLED } from "../contact";
 import {
   Instagram,
   Facebook,
@@ -89,10 +90,9 @@ export const FOOTER_ITEMS: FooterItem[] = [
     icon: <Twitter className="w-10" />,
     href: "https://twitter.com/FantasyFrame",
   },
-  {
-    icon: <Mail className="w-10" />,
-    href: "mailto:info@framefantasy.co.in",
-  },
+  ...(CONTACT_FORM_ENABLED && CONTACT_EMAIL
+    ? [{ icon: <Mail className="w-10" />, href: `mailto:${CONTACT_EMAIL}` }]
+    : []),
   {
     icon: <Phone className="w-10" />,
     href: "tel:+918452011968",
