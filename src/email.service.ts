@@ -2,7 +2,7 @@ import { readFile } from "fs/promises";
 import { join } from "path";
 import mailComposer from "nodemailer/lib/mail-composer";
 import { createTransport, Transporter } from "nodemailer";
-import { render } from "ejs";
+import ejs from "ejs";
 import Axios from "axios";
 
 class MailTransporter {
@@ -101,7 +101,7 @@ const generateEmail = async (
         ? `Thank you for submitting your query!`
         : `[QUERY][https://framefantasy.co.in][${email}]`,
     html: Buffer.from(
-      await render(emailTemplate, {
+      await ejs.render(emailTemplate, {
         name: name,
         email: email,
         phone: phone,
